@@ -1,33 +1,43 @@
-# main.py
-from analyzer import file_reader, avg_calculator, top_student, lowest_student, class_summary
+import normalization
+import storage
+import io_utils
+import analysis
 
-def run_gradebook():
-    print("=== Student Gradebook Analyzer ===")
-    filename = input("Enter the filename (e.g., students.txt): ")
 
-    # Step 1: Read file
-    student_data = file_reader(filename)
-    if not student_data:
-        return  # stop if file not found
+def main():
+    filename = input("Enter filename to load: ")
 
-    # Step 2: Calculate averages
-    avg_marks = avg_calculator(student_data)
+    # Load file (txt or csv) and get dictionary
+    student_dict = io_utils.load_file(filename)
+    if student_dict is None:
+        print("Error: Could not load file. Exiting program.")
+        return
+    
+    # max_subjects 
+    max_subjects = normalization.compute_max_subjects(student_dict)
 
-    # Step 3: Print individual averages
-    print("\n--- Student Averages ---")
-    for student, avg in avg_marks.items():
-        print(f"{student}: {avg:.2f}")
+    # Normalize if needed (for raw text input)
+    student_dict = normalization.normalize_record(student_dict, max_subjects)
 
-    # Step 4: Top and lowest students
-    top = top_student(avg_marks)
-    low = lowest_student(avg_marks)
-    print(f"\nTop student: {top}")
-    print(f"Lowest student: {low}")
+    # Now student_dict is ready in memory
+    while True:
+        print("\nOptions:\n1. Analysis\n2. CRUD Operations\n3. Exit")
+        choice = input("Enter choice: ")
 
-    # Step 5: Class summary
-    print("\n--- Class Summary ---")
-    class_summary(avg_marks)
-
+        if choice == "1":
+            analysis.analysis_menu(student_dict)
+            pass
+        elif choice == "2":
+            # call CRUD functions here
+            storage.crud_menu(student_dict, max_subjects)
+        elif choice == "3":
+            # Optionally save changes to CSV before exiting
+            save_choice = input("Save changes? (y/n): ")
+            if save_choice.lower() == "y":
+                io_utils.save_to_csv(student_dict, max_subjects, "modified_file.csv")
+            break
+        else:
+            print("Invalid choice. Try again.")
 
 if __name__ == "__main__":
-    run_gradebook()
+    main()
