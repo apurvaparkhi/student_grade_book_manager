@@ -62,7 +62,7 @@ def normalize_record(record, max_subjects):
         name = normalize_name(raw_name)
         marks = validate_marks(marks)
         marks = handle_missing_grades(marks, max_subjects)
-        normalized[name] = tuple(marks)
+        normalized[name] = [marks]
 
     return normalized
 
@@ -71,6 +71,8 @@ def compute_max_subjects(records):
     Returns maximum number of subjects of all students
     """
     return max(len(marks) for marks in records.values()) 
+
+
 
 def csv_to_dict(filename):
         """
@@ -87,27 +89,22 @@ def csv_to_dict(filename):
         Raises:
             None: Any FileNotFoundError is handled internally and a message is printed.
         """
-    
-        try:
-            with open(filename, mode='r') as csv_file:
-                csv_reader = csv.reader(csv_file)
-                row_dict = {}
-                for row in csv_reader:
-                    if not row:
-                        continue
-                    name = row[0].strip().title()
-                    marks = []
-                    for m in row[1:]:
-                        try:
-                            marks.append(float(m))
-                        except ValueError:
-                            marks.append(0)
-                    row_dict[name] = marks
+        with open(filename, mode='r') as csv_file:
+            csv_reader = csv.reader(csv_file)
+            row_dict = {}
+            for row in csv_reader:
+                if not row:
+                    continue
+                name = row[0].strip().title()
+                marks = []
+                for m in row[1:]:
+                    try:
+                        marks.append(float(m))
+                    except ValueError:
+                        marks.append(0)
+                row_dict[name] = marks
             return row_dict
-        except FileNotFoundError:
-            print(f"file not found: {filename}")
-        return None
-
+        # Both text_file_reader() and csv_to_dict() print “file not found.” Only one layer should handle user messaging.
 
 
 

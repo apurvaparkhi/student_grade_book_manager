@@ -34,7 +34,8 @@ def main():
             # Optionally save changes to CSV before exiting
             save_choice = input("Save changes? (y/n): ")
             if save_choice.lower() == "y":
-                io_utils.save_to_csv(student_dict, max_subjects, "modified_file.csv")
+                if io_utils.save_to_csv(student_dict, max_subjects, "modified_file.csv"):
+                    print("Sucessfully saved")
             break
         else:
             print("Invalid choice. Try again.")
