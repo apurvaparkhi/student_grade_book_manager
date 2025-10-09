@@ -1,74 +1,85 @@
 from normalization import normalize_name, validate_marks, handle_missing_grades
+
 # Data model & CRUD helpers
 def add_student(student_dict, name, marks, max_subjects):
+    '''
+    Adds a student record to the student dictionary
+    Args:
+        student_dict (dict[str, list[float]]): Dictionary with student names as keys 
+        and lists of marks as values.
+        name str: Name of the student to add.
+         marks (list[str] or list[float]): List of marks for the student, can be strings or numbers.
+         max_subjects (int): Maximum number of subjects; missing marks are padded with zeros.
+    Returns:
+        success: bool: True if the student was added, False if the student already exists.
+        message: str: Explanation of the operation result.
+    '''
     name = normalize_name(name)
     if name in student_dict:
-        return False 
+        return False, "Student already exists"
     else: 
         marks = validate_marks(marks)
         marks_final = handle_missing_grades(marks,max_subjects)
-        student_dict[name] = tuple(marks_final)
-        return True 
+        student_dict[name] = marks_final
+        return True, "Student added successfully"
 
 def update_student(student_dict, name, new_marks, max_subjects):
+    '''
+    Update a student record in the student dictionary
+    Args:
+        student_dict (dict[str, list[float]]): Dictionary with student names as keys 
+        and lists of marks as values.
+        name str: Name of the student to add.
+        new_marks: (list[str]): List of new marks for the student
+        max_subjects (int): Maximum number of subjects; missing marks are padded with zeros.
+    Returns:
+        tuple:
+            success: bool: True if the student record was updated, False if the student does not exist.
+            message: str: Explanation of the operation result.
+    '''
     name = normalize_name(name)
     if name not in student_dict:
-        return False
+        return False, "Student not found"
     else:
         marks = validate_marks(new_marks)
         marks_final = handle_missing_grades(marks, max_subjects)
-        student_dict[name] = tuple(marks_final)
-        return True
+        student_dict[name] = marks_final
+        return True, "Student updated successfully"
 
 
 def remove_student(student_dict, name):
+
+    """
+    Removes a student from student dictionary
+
+    Params: 
+        student_dict (dict(str:list[floats])):  Dictionary with student names as keys and lists of marks as values.
+        name str: name of student to be removed 
+    
+    Returns:
+        tuple:
+            success: bool: True if the student record was removed, False if the student not found.
+            message: str: Explanation of the operation result.
+
+    """
     if name not in student_dict:
-        return False 
+        return False, "Student not found" 
     else: 
         student_dict.pop(name)
-        return True
+        return True, "Student removed successfully"
 
 def get_student(student_dict, name):
+    """
+    Retrieves a student record from the student dictionary.
+
+    Args:
+    student_dict (dict[str, list[float]]): Dictionary with student names as keys 
+        and lists of marks as values.
+    name (str): Name of the student to retrieve.
+
+    Returns:
+    list[float] or None: The list of marks for the student, or None if the student does not exist.
+
+    """
     return student_dict.get(normalize_name(name)) #returns None if not found
 
-def crud_menu(student_dict, max_subjects):
-    while True:
-        print("\nOptions:")
-        print("1. Add Student")
-        print("2. Update Student")
-        print("3. Remove Student")
-        print("4. Get Student")
-        print("5. Back to Main Menu")
-
-        choice = input("Enter choice: ").strip()
-
-        if choice == "1":
-            name = input("Enter name: ")
-            marks = [float(m.strip()) for m in input("Enter marks (comma separated): ").split(",")]
-            success = add_student(student_dict, name, marks, max_subjects)
-            print("Student added." if success else "Student already exists.")
-
-        elif choice == "2":
-            name = input("Enter name to update: ")
-            marks = [float(m.strip()) for m in input("Enter new marks (comma separated): ").split(",")]
-            success = update_student(student_dict, name, marks, max_subjects)
-            print("Student updated." if success else "Student not found.")
-
-        elif choice == "3":
-            name = input("Enter name to remove: ")
-            success = remove_student(student_dict, name)
-            print("Student removed." if success else "Student not found.")
-
-        elif choice == "4":
-            name = input("Enter name: ")
-            marks = get_student(student_dict, name)
-            if marks is not None:
-                print(f"Marks of {name}: {marks}")
-            else:
-                print(f"No record found for {name}.")
-
-        elif choice == "5":
-            break
-
-        else:
-            print("Invalid choice. Try again.")
