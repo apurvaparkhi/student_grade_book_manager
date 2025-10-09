@@ -5,7 +5,7 @@ import normalization
 def text_file_reader(filename):
     """
     Reads the contents of the specified file and returns it as raw lines.
-    Returns None if the file is not found.
+
     """
     with open(filename, 'r', encoding="utf-8") as reader:
         return reader.read()
@@ -25,17 +25,14 @@ def save_to_csv(stud_dict, max_subjects, save_to_filename):
         save_to_filename (str): Path or name of the CSV file to write.
 
     Returns:
-        bool: True if CSV was written successfully, False if a PermissionError occurred.
+        Returns:
+    dict or None: Parsed student dictionary, or None if an error occurs.
+
+
     """
-    # save_to_csv() assumes uniform mark lengths. It’s okay after normalization, but add a defensive fallback in case a non-normalized dict is passed.
 
     marks = [f"Marks{i}" for i in range(1, max_subjects+1)]
     name = ["name"]
-
-    list_of_stud_dict = []
-
-    # Current loop creating list_of_stud_dict can be simplified
-
     list_of_stud_dict = [
         {"name":stud_name.strip().title(), **{marks[i]:stud_marks[i] if i < len(stud_marks) else 0 for i in range(max_subjects)}} for stud_name, stud_marks in stud_dict.items()
     ]
@@ -48,34 +45,38 @@ def save_to_csv(stud_dict, max_subjects, save_to_filename):
             writer.writeheader()
             writer.writerows(list_of_stud_dict)
             return True
-    except PermissionError as p:
+    except PermissionError:
         print("You don't have the necessary permissions.")
         return False
 
 
 def load_file(filename):
-    '''
-    A wrapper that detects the file type and automatically calls the right reader function
-    Args: 
-    Return: bool : dict or None if error occurs.
-    '''
+    """
+    Detects file type, reads it, and returns a normalized student dictionary.
+    """
     try:
+        # Read raw data
         if filename.lower().endswith(".txt"):
             text = text_file_reader(filename)
             if text is None:
                 return None
-            return normalization.text_to_dict(text)
+            stud_dict = normalization.text_to_dict(text)
         elif filename.lower().endswith(".csv"):
-            stud_dict  = normalization.csv_to_dict(filename)
-            if stud_dict is None: 
+            stud_dict = normalization.csv_to_dict(filename)
+            if stud_dict is None:
                 return None
-            else: 
-                return stud_dict
         else:
             print("unsupported file type")
             return None
+
+        # Normalize once
+        max_subjects = normalization.compute_max_subjects(stud_dict)
+        stud_dict = normalization.normalize_record(stud_dict, max_subjects)
+        return stud_dict
+
     except FileNotFoundError:
-        print(f"Error: File not found {{filename}}")
-        return None          
+        print(f"Error: File not found {filename}")
+        return None
+     
 
 # Instead of printing errors, functions could optionally return (success, message) tuples for better testing.

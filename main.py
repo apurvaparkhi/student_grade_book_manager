@@ -16,9 +16,6 @@ def main():
     # max_subjects 
     max_subjects = normalization.compute_max_subjects(student_dict)
 
-    # Normalize if needed (for raw text input)
-    student_dict = normalization.normalize_record(student_dict, max_subjects)
-
     # Now student_dict is ready in memory
     while True:
         print("\nOptions:\n1. Analysis\n2. CRUD Operations\n3. Exit")
