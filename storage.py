@@ -81,5 +81,10 @@ def get_student(student_dict, name):
     list[float] or None: The list of marks for the student, or None if the student does not exist.
 
     """
-    return student_dict.get(normalize_name(name)) #returns None if not found
+    student_record = student_dict.get(normalize_name(name))
+    if student_record:
+        return True, student_record
+    else:
+        return False, "Student does not exist in the data"
+    # return student_dict.get(normalize_name(name)) #returns None if not found
 

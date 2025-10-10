@@ -24,9 +24,11 @@ def save_to_csv(stud_dict, max_subjects, save_to_filename):
         max_subjects (int): Number of subjects. Must match the length of each marks list.
         save_to_filename (str): Path or name of the CSV file to write.
 
+    
     Returns:
-        Returns:
-    dict or None: Parsed student dictionary, or None if an error occurs.
+        bool : True if saved to csv, false if not saved
+        str : message corresponding to success of operation
+
 
 
     """
@@ -44,10 +46,9 @@ def save_to_csv(stud_dict, max_subjects, save_to_filename):
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             writer.writeheader()
             writer.writerows(list_of_stud_dict)
-            return True
+            return True, "Successfully saved data to the csv file"
     except PermissionError:
-        print("You don't have the necessary permissions.")
-        return False
+        return False, "You don't have the necessary permissions."
 
 
 def load_file(filename):
@@ -59,24 +60,25 @@ def load_file(filename):
         if filename.lower().endswith(".txt"):
             text = text_file_reader(filename)
             if text is None:
-                return None
+                return None, "File is empty or unreadable."
             stud_dict = normalization.text_to_dict(text)
         elif filename.lower().endswith(".csv"):
             stud_dict = normalization.csv_to_dict(filename)
-            if stud_dict is None:
-                return None
+            if not stud_dict:
+                return None, "File is empty or invalid."
         else:
-            print("unsupported file type")
-            return None
+            return None, "Unsupported file type. Only .txt and .csv are allowed."
 
-        # Normalize once
+        # Normalization
         max_subjects = normalization.compute_max_subjects(stud_dict)
         stud_dict = normalization.normalize_record(stud_dict, max_subjects)
-        return stud_dict
+        return stud_dict, "Successfully loaded and normalized file."
 
     except FileNotFoundError:
-        print(f"Error: File not found {filename}")
-        return None
+        return None, f"Error: File '{filename}' not found"
+    except Exception as e:
+        return None, f"Unexpected error while loading"
+    
      
 
 # Instead of printing errors, functions could optionally return (success, message) tuples for better testing.

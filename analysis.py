@@ -9,12 +9,17 @@ def avg_calculator(student_marks):
         dict[str, float]: Mapping of student names to their average marks
     
     """
-
-    avg_dict = {}
-    for names,marks in student_marks.items():
-        marks_sum = sum(marks)
-        avg_dict[names] = marks_sum/len(marks)
-    return avg_dict 
+    return{name: sum(marks)/len(marks) if marks else 0
+           for name, marks in student_marks.items()
+             }
+    # avg_dict = {}
+    # for names,marks in student_marks.items():
+    #     if len(marks) == 0:
+    #         avg_dict[names] = 0
+    #     else:
+    #         marks_sum = sum(marks)
+    #         avg_dict[names] = marks_sum/len(marks)
+    # return avg_dict 
 
 
 def top_students(avg_dict):
@@ -30,16 +35,20 @@ def top_students(avg_dict):
         "students":list[str]: Names of the students with the highest score.
         "highest_score":float: The highest average score.
     """
-    sorted_avg = sorted(avg_dict.items(), key=lambda item:-item[1])
+    # sorted_avg = sorted(avg_dict.items(), key=lambda item:-item[1])
 
-    highest_score = sorted_avg[0][1]
-    top_names = [sorted_avg[0][0]]
+    # highest_score = sorted_avg[0][1]
+    # top_names = [sorted_avg[0][0]]
 
-    for i in range(1,len(sorted_avg)):
-        if sorted_avg[i][1] == highest_score:
-            top_names.append(sorted_avg[i][0])
-        else:
-            break
+    # for i in range(1,len(sorted_avg)):
+    #     if sorted_avg[i][1] == highest_score:
+    #         top_names.append(sorted_avg[i][0])
+    #     else:
+    #         break
+    
+
+    highest_score = max(avg_dict.values())
+    top_names = [name for name, avg in avg_dict.items() if avg == highest_score ]
     top_dict = {"students": top_names, "highest_score": highest_score}
 
     return top_dict
@@ -58,16 +67,13 @@ def lowest_students(avg_dict):
         "lowest_score":float: The lowsest average score.
 
     """
-    rev_sorted = sorted(avg_dict.items(), key = lambda item:item[1])
-    lowest_score = rev_sorted[0][1]
-    lowest_names = [rev_sorted[0][0]]
+    if not avg_dict:
+        return {"students": [], "lowest_score": None}
 
-    for i in range(1, len(rev_sorted)):
-        if rev_sorted[i][1] == lowest_score:
-            lowest_names.append(rev_sorted[i][0])
-        else:
-            break
-    return  {"students": lowest_names, "lowest_score": lowest_score}
+    lowest_score = min(avg_dict.values())
+    low_names = [name for name, avg in avg_dict.items() if avg == lowest_score]
+
+    return {"students": low_names, "lowest_score": lowest_score}
 
 
 
@@ -133,53 +139,5 @@ def grade_distribution(avg_dict):
 def analysis_pdf(avg_dict, filename):
     pass
 
-def analysis_menu(student_dict):
-    while True:
-        # Compute averages once per loop
-        avg_dict = avg_calculator(student_dict)
-
-        print("\nAnalysis Menu:")
-        print("1. Average marks of every student")
-        print("2. Top students")
-        print("3. Lowest students")
-        print("4. Class summary")
-        print("5. Grade distribution")
-        print("6. Back to main menu")
-
-        choice = input("Enter choice: ").strip()
-
-        if choice == "1":
-            for name, avg in avg_dict.items():
-                print(f"{name}: {avg:.2f}")
-
-        elif choice == "2":
-            top = top_students(avg_dict)
-            print("\nTop Student(s):")
-            for name in top[0]:
-                print(f"{name} - {top[1]:.2f}")
-
-        elif choice == "3":
-            low = lowest_students(avg_dict)
-            print("\nLowest Student(s):")
-            for name in low[0]:
-                print(f"{name} - {low[1]:.2f}")
-
-        elif choice == "4":
-            summary = class_summary(avg_dict)
-            print("\nClass Summary:")
-            for k, v in summary.items():
-                print(f"{k}: {v}")
-
-        elif choice == "5":
-            dist = grade_distribution(avg_dict)
-            print("\nGrade Distribution:")
-            for grade, count in dist.items():
-                print(f"{grade}: {count}")
-
-        elif choice == "6":
-            break
-
-        else:
-            print("Invalid choice. Try again.")
 
     
